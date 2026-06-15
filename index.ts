@@ -5,6 +5,24 @@ const docker = new Docker({
   socketPath: "/var/run/docker.sock",
 });
 
+docker.getEvents((err, stream) => {
+  if (err) {
+    console.log(`error is getting events ${err}`);
+    return;
+  }
+
+  stream?.on("data", async (chunk) => {
+    if (!chunk) {
+      return;
+    }
+    const events = JSON.parse(chunk.toString());
+
+    if (events.Type == "container" && events.action == "start") {
+      const container = docker.getContainer(events.id);
+      
+    }
+  });
+});
 const app = express();
 app.use(express.json());
 
